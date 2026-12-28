@@ -111,7 +111,7 @@ export default function SearchBar({
               htmlFor="search-query"
               className="text-[11px] font-bold uppercase tracking-wider text-[#222222] cursor-text"
             >
-              Destinasi atau Aktivitas
+              Destinasi
             </label>
             <input
               ref={queryInputRef}
