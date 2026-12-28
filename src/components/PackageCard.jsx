@@ -8,6 +8,31 @@ function getEstimatedDuration(stopCount) {
   return '± 4 jam';
 }
 
+function getScoreBadgeStyle(score) {
+  if (typeof score !== 'number' || Number.isNaN(score)) {
+    return {
+      container: 'bg-[#f7f7f7] text-[#6a6a6a] border-[#dddddd]',
+      dot: 'bg-[#9ca3af]',
+    };
+  }
+  if (score >= 0.75) {
+    return {
+      container: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      dot: 'bg-emerald-500',
+    };
+  }
+  if (score >= 0.4) {
+    return {
+      container: 'bg-amber-50 text-amber-700 border-amber-200',
+      dot: 'bg-amber-500',
+    };
+  }
+  return {
+    container: 'bg-slate-100 text-slate-600 border-slate-200',
+    dot: 'bg-slate-400',
+  };
+}
+
 export default function PackageCard({
   doc,
   score,
@@ -25,6 +50,10 @@ export default function PackageCard({
   const isPopularPick =
     doc.stopCount === 5 || (matchType === 'ranked' && typeof score === 'number' && score >= 0.45);
   const isActiveMatch = matchType === 'ranked' || matchType === 'boolean';
+  const hasValidScore = typeof score === 'number' && !Number.isNaN(score);
+  const rawTfIdf = breakdown?.dotProductRaw;
+  const hasTfIdfScore = typeof rawTfIdf === 'number' && !Number.isNaN(rawTfIdf);
+  const scoreBadgeStyle = getScoreBadgeStyle(score);
 
   const handleHeartClick = (e) => {
     e.stopPropagation();
@@ -126,6 +155,34 @@ export default function PackageCard({
                 {getEstimatedDuration(doc.stopCount)}
               </span>
             </div>
+
+            {isActiveMatch && (
+              <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
+                <span
+                  title={
+                    hasValidScore
+                      ? `Cosine Similarity: ${score.toFixed(2)}${hasTfIdfScore ? ` | TF-IDF: ${rawTfIdf.toFixed(2)}` : ''}`
+                      : 'Skor relevansi tidak tersedia'
+                  }
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${scoreBadgeStyle.container}`}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${scoreBadgeStyle.dot}`} />
+                  {hasValidScore ? (
+                    hasTfIdfScore ? (
+                      <span>
+                        TF-IDF: {rawTfIdf.toFixed(2)} | {Math.round(score * 100)}% Match
+                      </span>
+                    ) : (
+                      <span>
+                        Relevansi: {score.toFixed(2)} ({Math.round(score * 100)}%)
+                      </span>
+                    )
+                  ) : (
+                    <span>Relevansi: -</span>
+                  )}
+                </span>
+              </div>
+            )}
 
             {/* List 3–5 Destinasi */}
             <ul className="space-y-1.5">
